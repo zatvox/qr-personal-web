@@ -1,0 +1,71 @@
+/* ============================================================
+   DASHBOARD — aprovecha pantallas anchas.
+   Solo aplica con <body class="dash"> (pages/dashboard.html).
+   ≥1100px: formulario + columna lateral fija (vista previa, QR, visitas).
+   ≥1360px: el formulario pasa a 2 columnas; Portafolio, Tarjeta imprimible
+   y Citas ocupan todo el ancho del formulario porque tienen más contenido.
+   En móvil/tablet no cambia nada (todo apilado, como antes).
+============================================================ */
+/* Debajo de 1360px: una sola columna con el orden de siempre */
+.dash .dash-cols { display: contents; }
+.dash .dash-col { display: contents; }
+@media (max-width: 1359px) {
+  .dash .dash-main form { display: flex; flex-direction: column; }
+  .dash .dash-main form > *, .dash .dash-col > * { order: 9; }
+  .dash [data-seccion="diseno"]      { order: 1 !important; }
+  .dash [data-seccion="personal"]    { order: 2 !important; }
+  .dash [data-seccion="contacto"]    { order: 3 !important; }
+  .dash [data-seccion="redes"]       { order: 4 !important; }
+  .dash [data-seccion="extras"]      { order: 5 !important; }
+  .dash [data-seccion="portafolio"]  { order: 6 !important; }
+  .dash [data-seccion="visibilidad"] { order: 7 !important; }
+  .dash [data-seccion="citas"]       { order: 8 !important; }
+}
+
+@media (min-width: 1100px) {
+  .dash .container { max-width: 1480px; }
+
+  .dash .wizard-layout { grid-template-columns: minmax(0, 1fr) 400px; gap: var(--space-lg); }
+
+  /* Columna lateral: se queda a la vista mientras se edita */
+  .dash .wizard-layout > aside {
+    position: sticky; top: var(--space-md);
+    max-height: calc(100vh - 2 * var(--space-md)); overflow-y: auto;
+    padding-right: 4px; scrollbar-width: thin;
+  }
+  .dash aside .tarjeta-preview { position: static; }
+}
+
+@media (min-width: 1360px) {
+  .dash .wizard-layout { grid-template-columns: minmax(0, 1fr) 420px; }
+
+  .dash .dash-main {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm) var(--space-md); align-items: start;
+  }
+  .dash .dash-main > h1 { grid-column: 1 / -1; margin-bottom: var(--space-xs); }
+  .dash .dash-main > form { display: contents; }   /* sus secciones pasan a ser celdas de la grilla */
+  .dash .dash-main .accordion-section { margin: 0; }
+
+  /* Dos columnas independientes: abrir una sección no deja huecos en la otra */
+  .dash .dash-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); align-items: start; grid-column: 1 / -1; }
+  .dash .dash-col { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
+
+  .dash .dash-main [data-seccion="portafolio"],
+  .dash .dash-main [data-seccion="tarjeta"],
+  .dash .dash-main [data-seccion="citas"],
+  .dash .dash-main form > .card { grid-column: 1 / -1; }
+
+  /* Lista de trabajos del portafolio en 2 columnas */
+  .dash .pf-editor-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-xs); }
+
+  /* Tarjeta imprimible: vista previa y diseños a la izquierda, controles a la derecha */
+  .dash #tarjeta-editor { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 var(--space-lg); align-items: start; }
+  .dash #tarjeta-editor > .tj-ayuda { grid-column: 1 / -1; }
+  .dash .tj-layouts { grid-template-columns: repeat(5, 1fr); }
+}
+
+@media (min-width: 1700px) {
+  .dash .container { max-width: 1640px; }
+  .dash .wizard-layout { grid-template-columns: minmax(0, 1fr) 460px; }
+}

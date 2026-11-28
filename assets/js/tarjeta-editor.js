@@ -25,8 +25,9 @@ function html() {
   const seg = (name, items) => `<div class="tj-seg" data-seg="${name}">${items.map(([v, l]) =>
     `<button type="button" data-v="${v}">${l}</button>`).join('')}</div>`;
   return `
-    <p class="form-hint">Diseña la tarjeta que vas a imprimir. El QR lleva a tu perfil y cuenta los escaneos.</p>
+    <p class="form-hint tj-ayuda">Diseña la tarjeta que vas a imprimir. El QR lleva a tu perfil y cuenta los escaneos.</p>
 
+    <div class="tj-col-izq">
     <div class="tj-previa">
       <figure><canvas id="tj-frente" aria-label="Frente de la tarjeta"></canvas><figcaption>Frente</figcaption></figure>
       <figure><canvas id="tj-dorso" aria-label="Dorso de la tarjeta"></canvas><figcaption>Dorso</figcaption></figure>
@@ -35,6 +36,8 @@ function html() {
     <p class="paleta-picker__label">Diseño (10 distribuciones)</p>
     <div class="tj-layouts" id="tj-layouts" role="radiogroup" aria-label="Distribución de la tarjeta"></div>
 
+    </div>
+    <div class="tj-col-der">
     <p class="paleta-picker__label">Colores</p>
     <div class="paleta-swatches" id="tj-swatches"></div>
     <div class="tj-colores">
@@ -72,7 +75,8 @@ function html() {
     <p class="form-hint" id="tj-pro"></p>
     <p class="form-hint">Archivo de ${MEDIDAS.W + 2 * MEDIDAS.SANGRADO}×${MEDIDAS.H + 2 * MEDIDAS.SANGRADO} mm
       (${MEDIDAS.W}×${MEDIDAS.H} mm de corte + ${MEDIDAS.SANGRADO} mm de sangrado por lado), ${DPI} dpi.
-      Al imprimir elige <strong>“Tamaño real / 100%”</strong>, no “Ajustar a la página”.</p>`;
+      Al imprimir elige <strong>“Tamaño real / 100%”</strong>, no “Ajustar a la página”.</p>
+    </div>`;
 }
 
 // ---------- vista previa ----------

@@ -8,8 +8,9 @@
 <link rel="stylesheet" href="../assets/css/styles.css">
 <link rel="stylesheet" href="../assets/css/portafolio.css">
 <link rel="stylesheet" href="../assets/css/tarjeta.css">
+<link rel="stylesheet" href="../assets/css/dashboard-wide.css">
 </head>
-<body>
+<body class="dash">
 
 <header class="container">
   <nav class="navbar">
@@ -29,11 +30,87 @@
     <div class="wizard-layout">
 
       <!-- ================= FORMULARIO DE EDICIÓN ================= -->
-      <div>
+      <div class="dash-main">
         <h1>Edita tu tarjeta</h1>
 
         <form id="form-dashboard" novalidate>
 
+          <div class="dash-cols">
+            <div class="dash-col">
+          <!-- Datos básicos -->
+          <details class="accordion-section" data-seccion="personal" open>
+            <summary>
+              <span class="accordion-section__icono">👤</span>
+              <span class="accordion-section__texto">
+                <div>Datos básicos</div>
+                <div class="accordion-section__hint">Nombre, foto, cargo y descripción</div>
+              </span>
+              <svg class="accordion-section__chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7l5 6 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="accordion-section__body">
+              <div class="form-group">
+                <label class="form-label" for="avatar-file">Foto de perfil</label>
+                <input class="form-input" type="file" id="avatar-file" accept="image/png, image/jpeg, image/webp">
+                <p class="form-hint">JPG, PNG o WEBP, máx. 3MB. Se optimiza automáticamente.</p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="nombre_completo">Nombre completo *</label>
+                <input class="form-input" type="text" id="nombre_completo" required maxlength="100">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cargo">Cargo / profesión</label>
+                <input class="form-input" type="text" id="cargo" maxlength="100">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="empresa">Empresa / negocio</label>
+                <input class="form-input" type="text" id="empresa" maxlength="100">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bio">Descripción breve</label>
+                <textarea class="form-textarea" id="bio" maxlength="280"></textarea>
+              </div>
+            </div>
+          </details>
+          <!-- Contacto -->
+          <details class="accordion-section" data-seccion="contacto">
+            <summary>
+              <span class="accordion-section__icono">☎️</span>
+              <span class="accordion-section__texto">
+                <div>Contacto</div>
+                <div class="accordion-section__hint">Teléfono, WhatsApp y dirección</div>
+              </span>
+              <svg class="accordion-section__chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7l5 6 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="accordion-section__body">
+              <div class="form-group">
+                <label class="form-label" for="telefono">Teléfono</label>
+                <input class="form-input" type="tel" id="telefono">
+              </div>
+
+              <div class="form-group form-check">
+                <input type="checkbox" id="es_whatsapp">
+                <label class="form-label" for="es_whatsapp" style="margin:0;">Este número también es mi WhatsApp</label>
+              </div>
+
+              <div class="form-group" id="whatsapp-wrap" style="display:none;">
+                <label class="form-label" for="whatsapp">Número de WhatsApp</label>
+                <input class="form-input" type="tel" id="whatsapp">
+                <p class="form-hint">Ingresa el número solo si es distinto al de llamadas.</p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="direccion">Dirección</label>
+                <input class="form-input" type="text" id="direccion" maxlength="150">
+              </div>
+              <div class="form-group form-check">
+                <input type="checkbox" id="mostrar_email">
+                <label class="form-label" for="mostrar_email" style="margin:0;">Mostrar mi email en la tarjeta pública</label>
+              </div>
+            </div>
+          </details>
+            </div>
+            <div class="dash-col">
           <!-- Diseño -->
           <details class="accordion-section" data-seccion="diseno">
             <summary>
@@ -83,81 +160,6 @@
               </div>
             </div>
           </details>
-
-          <!-- Datos básicos -->
-          <details class="accordion-section" data-seccion="personal" open>
-            <summary>
-              <span class="accordion-section__icono">👤</span>
-              <span class="accordion-section__texto">
-                <div>Datos básicos</div>
-                <div class="accordion-section__hint">Nombre, foto, cargo y descripción</div>
-              </span>
-              <svg class="accordion-section__chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7l5 6 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </summary>
-            <div class="accordion-section__body">
-              <div class="form-group">
-                <label class="form-label" for="avatar-file">Foto de perfil</label>
-                <input class="form-input" type="file" id="avatar-file" accept="image/png, image/jpeg, image/webp">
-                <p class="form-hint">JPG, PNG o WEBP, máx. 3MB. Se optimiza automáticamente.</p>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="nombre_completo">Nombre completo *</label>
-                <input class="form-input" type="text" id="nombre_completo" required maxlength="100">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="cargo">Cargo / profesión</label>
-                <input class="form-input" type="text" id="cargo" maxlength="100">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="empresa">Empresa / negocio</label>
-                <input class="form-input" type="text" id="empresa" maxlength="100">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="bio">Descripción breve</label>
-                <textarea class="form-textarea" id="bio" maxlength="280"></textarea>
-              </div>
-            </div>
-          </details>
-
-          <!-- Contacto -->
-          <details class="accordion-section" data-seccion="contacto">
-            <summary>
-              <span class="accordion-section__icono">☎️</span>
-              <span class="accordion-section__texto">
-                <div>Contacto</div>
-                <div class="accordion-section__hint">Teléfono, WhatsApp y dirección</div>
-              </span>
-              <svg class="accordion-section__chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7l5 6 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </summary>
-            <div class="accordion-section__body">
-              <div class="form-group">
-                <label class="form-label" for="telefono">Teléfono</label>
-                <input class="form-input" type="tel" id="telefono">
-              </div>
-
-              <div class="form-group form-check">
-                <input type="checkbox" id="es_whatsapp">
-                <label class="form-label" for="es_whatsapp" style="margin:0;">Este número también es mi WhatsApp</label>
-              </div>
-
-              <div class="form-group" id="whatsapp-wrap" style="display:none;">
-                <label class="form-label" for="whatsapp">Número de WhatsApp</label>
-                <input class="form-input" type="tel" id="whatsapp">
-                <p class="form-hint">Ingresa el número solo si es distinto al de llamadas.</p>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="direccion">Dirección</label>
-                <input class="form-input" type="text" id="direccion" maxlength="150">
-              </div>
-              <div class="form-group form-check">
-                <input type="checkbox" id="mostrar_email">
-                <label class="form-label" for="mostrar_email" style="margin:0;">Mostrar mi email en la tarjeta pública</label>
-              </div>
-            </div>
-          </details>
-
           <!-- Redes sociales -->
           <details class="accordion-section" data-seccion="redes">
             <summary>
@@ -172,7 +174,6 @@
               <div id="redes-campos"></div>
             </div>
           </details>
-
           <!-- Extras + slug -->
           <details class="accordion-section" data-seccion="extras">
             <summary>
@@ -217,6 +218,34 @@
               </div>
             </div>
           </details>
+          <!-- Visibilidad -->
+          <details class="accordion-section" data-seccion="visibilidad">
+            <summary>
+              <span class="accordion-section__icono">👁️</span>
+              <span class="accordion-section__texto">
+                <div>Visibilidad</div>
+                <div class="accordion-section__hint">Publicar o pausar tu tarjeta</div>
+              </span>
+              <svg class="accordion-section__chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7l5 6 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="accordion-section__body">
+              <div class="form-group form-check">
+                <input type="checkbox" id="activo">
+                <label class="form-label" for="activo" style="margin:0;">Mi perfil está publicado (visible para el público)</label>
+              </div>
+              <div class="form-group form-check">
+                <input type="checkbox" id="permitir_citas">
+                <label class="form-label" for="permitir_citas" style="margin:0;">Permitir que me agenden citas (muestra el botón "Agendar una cita" en tu tarjeta pública)</label>
+              </div>
+              <p class="form-hint">Necesitas configurar días y horario de atención en "Extras y tu link" para que alguien pueda agendar.</p>
+            </div>
+          </details>
+            </div>
+          </div>
+
+
+
+
 
           <!-- Portafolio (reemplaza a la antigua galería) -->
           <details class="accordion-section" data-seccion="portafolio">
@@ -261,28 +290,6 @@
             </div>
           </details>
 
-          <!-- Visibilidad -->
-          <details class="accordion-section" data-seccion="visibilidad">
-            <summary>
-              <span class="accordion-section__icono">👁️</span>
-              <span class="accordion-section__texto">
-                <div>Visibilidad</div>
-                <div class="accordion-section__hint">Publicar o pausar tu tarjeta</div>
-              </span>
-              <svg class="accordion-section__chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7l5 6 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </summary>
-            <div class="accordion-section__body">
-              <div class="form-group form-check">
-                <input type="checkbox" id="activo">
-                <label class="form-label" for="activo" style="margin:0;">Mi perfil está publicado (visible para el público)</label>
-              </div>
-              <div class="form-group form-check">
-                <input type="checkbox" id="permitir_citas">
-                <label class="form-label" for="permitir_citas" style="margin:0;">Permitir que me agenden citas (muestra el botón "Agendar una cita" en tu tarjeta pública)</label>
-              </div>
-              <p class="form-hint">Necesitas configurar días y horario de atención en "Extras y tu link" para que alguien pueda agendar.</p>
-            </div>
-          </details>
 
           <!-- Citas recibidas -->
           <details class="accordion-section" data-seccion="citas">

@@ -322,3 +322,11 @@
   .lp *, .lp *::before, .lp *::after { animation: none !important; transition: none !important; }
   .lp-scene.is-armed .lp-phone__screen { opacity: 1; filter: none; transform: none; }
 }
+
+/* Pantallas muy angostas (≤400px): la barra superior no debe desbordar */
+@media (max-width: 400px) {
+  .lp-nav__inner { gap: 8px; }
+  .lp-nav__links { gap: 10px; }
+  .lp .lp-nav__links .lp-btn--sm { padding-left: 12px; padding-right: 12px; font-size: .85rem; }
+  .lp-brand { gap: 6px; font-size: .95rem; }
+}

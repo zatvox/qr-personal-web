@@ -394,3 +394,21 @@ table.data-table th, table.data-table td {
   padding: var(--space-xl) var(--space-md);
   color: var(--gray-600);
 }
+
+/* ---------- Móvil: el editor de paleta no debe ensanchar la página ---------- */
+.paleta-editor { flex-wrap: wrap; }
+.paleta-editor .form-group { min-width: 0; flex: 1 1 150px; }
+.color-input-wrap { min-width: 0; }
+.color-input-wrap input[type="text"] { min-width: 0; width: 100%; }
+@media (max-width: 480px) {
+  .paleta-editor { padding: var(--space-sm); }
+  .paleta-editor .form-group { flex-basis: 100%; }
+  .btn-swap-colores { transform: rotate(90deg); margin: 0 auto; }
+}
+
+/* Móvil: el prefijo del link (dominio/u/) es largo y aplastaba el campo del slug */
+@media (max-width: 560px) {
+  .slug-input-wrap { flex-direction: column; align-items: stretch; }
+  .slug-input-wrap span { white-space: normal; word-break: break-all; padding: 8px 14px 0; font-size: 0.78rem; }
+  .slug-input-wrap input { padding: 6px 14px 10px; min-height: 44px; width: 100%; }
+}
