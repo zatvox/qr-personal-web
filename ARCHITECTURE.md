@@ -62,3 +62,12 @@ Ver índice completo en `docs/ARQUITECTURA-VCARD.md` sección 5. Resumen: ADR-00
 - **Visitas:** el perfil público llama `registrar_visita(slug, origen)` (RPC `security definer`, accesible a anónimos). El QR impreso apunta a `/u/slug?s=qr`; sin ese parámetro la visita cuenta como "link". Solo se suman contadores por día (`visitas_diarias`); no se guarda IP. `CONFIG.ESTADISTICAS.guardarDetalle` (hoy `false`) activaría `visitas_detalle` (dispositivo, idioma, referrer; nunca IP). El dueño no se cuenta a sí mismo.
 - **Lectura:** `estadisticas_perfil(dias)` devuelve totales a todos y la serie diaria solo a plan Pro.
 - **Tarjeta:** `tarjeta-render.js` dibuja frente/dorso en canvas con medidas en mm (10 diseños). `tarjeta-editor.js` es la UI del dashboard y arma el PDF con jsPDF: 2 páginas de 96×56 mm (90×50 + 3 mm de sangrado por lado) a 600 dpi. La configuración se autoguarda en `profiles.tarjeta_config`. Descargar el PDF es solo para Pro (control de interfaz; el PDF se genera en el navegador).
+
+
+## Plantillas de la página pública (migración 009)
+
+- **Catálogo:** `assets/js/plantillas.js` (`PLANTILLAS`: tarjeta, portafolio, enfoque, catalogo, minimal; las tres últimas son Pro). `plantillaEfectiva(perfil)` decide cuál se pinta: valor inválido → `tarjeta`; Pro vencido → `portafolio`.
+- **CSS:** una hoja por plantilla en `assets/css/plantillas/`, **solo con selectores bajo `body[data-plantilla="<id>"]`**, así nunca se pisan. `perfil.html` carga las cinco y `perfil.js` pone `document.body.dataset.plantilla`. El ancho (`.perfil-wrap`) lo decide la plantilla; en ≤760 px todas colapsan a una columna.
+- **Datos:** `profiles.tema_plantilla` + trigger `limitar_plantilla_pro` (la BD rechaza una plantilla Pro en plan Gratis; no bloquea otros guardados si el plan vence).
+- **Selector:** `plantillas-selector.js` (dashboard › Diseño), autoguardado; las Pro muestran candado con la misma lógica que el PDF de la tarjeta.
+- **Detalles:** catálogo toma el precio del subtítulo con formato `S/ 120` y arma "Pedir por WhatsApp"; enfoque muestra 1 trabajo y una sola acción (Agendar cita → WhatsApp → Guardar contacto), arriba y abajo.

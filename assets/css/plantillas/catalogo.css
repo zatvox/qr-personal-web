@@ -1,0 +1,52 @@
+/* Plantilla "catálogo" (Pro): rejilla de productos con precio y pedido por WhatsApp.
+   El precio sale del subtítulo del trabajo si trae formato "S/ 120". */
+body[data-plantilla="catalogo"] .perfil-wrap {
+  max-width: 1100px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md); align-items: start;
+}
+body[data-plantilla="catalogo"] .perfil-wrap > * { margin: 0 !important; min-width: 0; }
+body[data-plantilla="catalogo"] #p-bio { grid-column: 1 / -1; order: 1; max-width: 760px; justify-self: center; }
+body[data-plantilla="catalogo"] .perfil-acciones { grid-column: 1 / -1; order: 2; }
+body[data-plantilla="catalogo"] #p-portafolio { grid-column: 1 / -1; order: 3; }
+body[data-plantilla="catalogo"] #p-video-card { grid-column: 1 / -1; order: 4; }
+body[data-plantilla="catalogo"] #p-contacto-card { order: 5; }
+body[data-plantilla="catalogo"] #p-horario-card { order: 5; }
+body[data-plantilla="catalogo"] .perfil-wrap > p:last-child { grid-column: 1 / -1; order: 9; }
+body[data-plantilla="catalogo"] .perfil-wrap:has(#p-horario-card[style*="none"]) #p-contacto-card { grid-column: 1 / -1; }
+
+body[data-plantilla="catalogo"] .pf-lista {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-md); align-items: stretch;
+}
+body[data-plantilla="catalogo"] .pf-item,
+body[data-plantilla="catalogo"] .pf-item + .pf-item {
+  margin: 0; padding: var(--space-xs);
+  display: flex; flex-direction: column;
+  border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg);
+}
+body[data-plantilla="catalogo"] .pf-slide img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--radius-sm); }
+body[data-plantilla="catalogo"] .pf-item__titulo { font-size: 1rem; }
+body[data-plantilla="catalogo"] .pf-item--con-precio .pf-item__sub { display: none; }
+body[data-plantilla="catalogo"] .pf-item__sub-resto { display: block; color: var(--gray-600); font-size: .88rem; margin: 0 0 var(--space-xs); }
+body[data-plantilla="catalogo"] .pf-precio {
+  display: block; font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; margin: 2px 0 var(--space-xs);
+}
+body[data-plantilla="catalogo"] .pf-item__desc {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+body[data-plantilla="catalogo"] .pf-cta { display: none; }
+body[data-plantilla="catalogo"] .pf-pedir {
+  display: inline-flex; justify-content: center; margin-top: auto;
+  background: var(--color-primary); color: var(--color-on-primary); border: 0;
+}
+body[data-plantilla="catalogo"] .pf-pedir:hover { filter: brightness(.95); }
+
+@media (max-width: 760px) {
+  body[data-plantilla="catalogo"] .perfil-wrap { max-width: 520px; grid-template-columns: minmax(0, 1fr); }
+  body[data-plantilla="catalogo"] #p-contacto-card,
+  body[data-plantilla="catalogo"] #p-horario-card { grid-column: 1 / -1; }
+  body[data-plantilla="catalogo"] .pf-lista { grid-template-columns: minmax(0, 1fr); }
+}
+
+body[data-plantilla="catalogo"] .pf-item,
+body[data-plantilla="catalogo"] .pf-carrusel,
+body[data-plantilla="catalogo"] .pf-track { min-width: 0; max-width: 100%; }

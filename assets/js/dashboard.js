@@ -10,6 +10,7 @@ import {
 import { iniciarEditorPortafolio, actualizarPerfilEnEditor } from './portafolio-editor.js';
 import { iniciarEditorTarjeta, actualizarPerfilEnTarjeta } from './tarjeta-editor.js';
 import { obtenerEstadisticas, pintarEstadisticas } from './estadisticas.js';
+import { iniciarSelectorPlantillas, actualizarPerfilEnPlantillas } from './plantillas-selector.js';
 import { linkQuieroPro } from './planes.js';
 import { esAdmin } from './admin-data.js';
 import { renderizarQR, descargarQR } from './qr.js';
@@ -443,6 +444,7 @@ async function init() {
     llenarFormulario(perfilActual);
     iniciarEditorPortafolio({ userId: sesion.user.id, perfil: perfilActual });
     iniciarEditorTarjeta({ userId: sesion.user.id, perfil: perfilActual });
+    iniciarSelectorPlantillas({ userId: sesion.user.id, perfil: perfilActual });
     cargarEstadisticas();
     cargarCitas();
     esAdmin().then(ok => { if (ok) document.getElementById('link-admin').style.display = ''; });
@@ -492,6 +494,7 @@ document.getElementById('form-dashboard').addEventListener('submit', async (e) =
     llenarFormulario(perfilActual);
     actualizarPerfilEnEditor(perfilActual);
     actualizarPerfilEnTarjeta(perfilActual);
+    actualizarPerfilEnPlantillas(perfilActual);
     exitoEl.textContent = 'Cambios guardados correctamente.';
     exitoEl.style.display = 'block';
   } catch (err) {

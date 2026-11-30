@@ -1,0 +1,42 @@
+/* Plantilla "minimal oscura" (Pro): fondo oscuro fijo, tipografía +20 %, sin tarjetas. */
+html:has(body[data-plantilla="minimal"]) { background: #0E0E12; }
+body[data-plantilla="minimal"] {
+  --color-bg: #0E0E12; --color-page-bg: #0E0E12; --color-text: #F2F2F5;
+  --gray-900: #F2F2F5; --gray-600: #A9A9B8; --gray-100: #1A1A22; --color-border: #2A2A33;
+  background: #0E0E12; color: #F2F2F5; font-size: 120%;
+}
+body[data-plantilla="minimal"] .perfil-wrap { max-width: 720px; }
+body[data-plantilla="minimal"] .perfil-header { background: #0E0E12; border-radius: 0; padding-top: var(--space-lg); }
+body[data-plantilla="minimal"] .perfil-header #p-nombre,
+body[data-plantilla="minimal"] .perfil-header #p-cargo { color: #fff !important; }
+body[data-plantilla="minimal"] .perfil-avatar { border-color: var(--color-primary); box-shadow: none; }
+body[data-plantilla="minimal"] .perfil-avatar--mono { background: #1A1A22; color: #fff; }
+body[data-plantilla="minimal"] .btn-agendar-cita { background: transparent; border-color: var(--color-primary); color: #fff; }
+
+/* sin tarjetas: secciones planas separadas por una línea fina */
+body[data-plantilla="minimal"] .card {
+  background: transparent; box-shadow: none; border: 0; border-radius: 0; padding-left: 0; padding-right: 0;
+  border-top: 1px solid var(--color-border);
+}
+body[data-plantilla="minimal"] .tarjeta-preview__contacto { background: transparent; }
+body[data-plantilla="minimal"] .tarjeta-preview__contacto-icono { background: #1A1A22; color: #fff; }
+body[data-plantilla="minimal"] .btn-perfil-accion { background: #1A1A22; color: #fff; border-color: #2A2A33; }
+body[data-plantilla="minimal"] .btn-perfil-accion:hover { background: #24242E; }
+body[data-plantilla="minimal"] a { color: #fff; }
+body[data-plantilla="minimal"] #p-bio { color: #C9C9D6 !important; }
+
+/* trabajos: lista con la foto a sangre (de borde a borde de la columna) */
+body[data-plantilla="minimal"] #p-portafolio { padding: var(--space-md) 0 0; }
+body[data-plantilla="minimal"] .pf-item { padding: var(--space-md) 0; }
+body[data-plantilla="minimal"] .pf-item + .pf-item { border-top: 1px solid var(--color-border); }
+body[data-plantilla="minimal"] .pf-slide img { width: 100%; border-radius: 0; }
+body[data-plantilla="minimal"] .pf-track { border-radius: 0; }
+body[data-plantilla="minimal"] .pf-carrusel { margin-inline: calc(-1 * var(--space-md)); }
+body[data-plantilla="minimal"] .pf-item__titulo { font-size: 1.35rem; }
+body[data-plantilla="minimal"] .pf-caption { padding-left: var(--space-md); }
+body[data-plantilla="minimal"] .pf-dot { background: #4A4A58; }
+body[data-plantilla="minimal"] .pf-dot[aria-current="true"] { background: #fff; }
+
+@media (max-width: 760px) {
+  body[data-plantilla="minimal"] .perfil-wrap { max-width: 520px; }
+}

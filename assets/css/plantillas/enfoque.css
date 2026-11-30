@@ -1,0 +1,35 @@
+/* Plantilla "enfoque" (Pro): UNA sola acción.
+   Orden: video → bio → botón → un trabajo → botón. Sin menú ni distracciones. */
+body[data-plantilla="enfoque"] .perfil-wrap {
+  max-width: 760px; display: flex; flex-direction: column; gap: var(--space-md);
+}
+body[data-plantilla="enfoque"] .perfil-wrap > * { margin: 0 !important; }
+body[data-plantilla="enfoque"] #p-video-card { order: 1; }
+body[data-plantilla="enfoque"] #p-bio { order: 2; font-size: 1.1rem; }
+body[data-plantilla="enfoque"] #enfoque-cta-1 { order: 3; }
+body[data-plantilla="enfoque"] #p-portafolio { order: 4; }
+body[data-plantilla="enfoque"] #enfoque-cta-2 { order: 5; }
+body[data-plantilla="enfoque"] .perfil-wrap > p:last-child { order: 9; }
+
+/* fuera lo que distrae */
+body[data-plantilla="enfoque"] .perfil-acciones,
+body[data-plantilla="enfoque"] #p-contacto-card,
+body[data-plantilla="enfoque"] #p-horario-card,
+body[data-plantilla="enfoque"] #p-redes,
+body[data-plantilla="enfoque"] #btn-agendar-cita { display: none !important; }
+body[data-plantilla="enfoque"] .perfil-header .tarjeta-preview__redes { margin: 0; }
+
+body[data-plantilla="enfoque"] .enfoque-cta { text-align: center; }
+body[data-plantilla="enfoque"] .enfoque-cta[hidden] { display: none; }
+body[data-plantilla="enfoque"] .enfoque-cta .btn {
+  font-size: 1.1rem; padding: 14px 28px; min-height: 52px;
+  background: var(--color-primary); color: var(--color-on-primary); border: 0;
+  box-shadow: var(--shadow-md);
+}
+body[data-plantilla="enfoque"] .enfoque-cta .btn:hover { filter: brightness(.95); }
+body[data-plantilla="enfoque"] .pf-slide img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; border-radius: var(--radius-sm); }
+body[data-plantilla="enfoque"] .pf-grupo-titulo { display: none; }
+
+@media (max-width: 760px) {
+  body[data-plantilla="enfoque"] .perfil-wrap { max-width: 520px; }
+}

@@ -1,0 +1,2 @@
+/* Plantilla "tarjeta": la de siempre (columna angosta). Sin cambios visuales. */
+body[data-plantilla="tarjeta"] .perfil-wrap { max-width: 520px; }

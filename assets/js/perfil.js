@@ -5,6 +5,7 @@ import { CONFIG } from './config.js';
 import { obtenerPerfilPublico, obtenerHorariosOcupados, crearCita } from './supabase-data.js';
 import { renderPortafolio } from './perfil-portafolio.js';
 import { registrarVisita } from './estadisticas.js';
+import { plantillaEfectiva } from './plantillas.js';
 import { descargarVcf } from './vcard.js';
 import {
   escapeHtml, soloDigitos, esHexValido, colorTextoLegible, mezclarConBlanco,
@@ -57,6 +58,17 @@ function aplicarTema(perfil) {
 
 let _ultimoPerfilRenderizado = null;
 
+/** ¿Este enlace apunta al propio perfil (…/perfil.html?u=slug o …/u/slug)? Entonces no se muestra como "Sitio web". */
+function esLaPropiaPagina(enlace, perfil) {
+  try {
+    const u = new URL(enlace, window.location.href);
+    const ruta = u.pathname.replace(/\/+$/, '');
+    const mismoSlugQuery = u.searchParams.get('u') === perfil.slug && /\/perfil\.html$/.test(ruta);
+    const mismoSlugRuta = ruta.endsWith(`/u/${perfil.slug}`);
+    return mismoSlugQuery || mismoSlugRuta;
+  } catch { return false; }
+}
+
 /** Pinta redes sociales + lista de contacto (íconos vía Simple Icons/Lucide, ver utils.js) */
 function pintarIconos(perfil) {
   const redesCont = document.getElementById('p-redes');
@@ -81,7 +93,7 @@ function pintarIconos(perfil) {
   if (perfil.mostrar_email && perfil.email_contacto) {
     contactoItems.push(filaContacto('email', 'E-mail', `<a class="tarjeta-preview__contacto-valor" href="mailto:${escapeHtml(perfil.email_contacto)}">${escapeHtml(perfil.email_contacto)}</a>`));
   }
-  if (perfil.redes?.web) {
+  if (perfil.redes?.web && !esLaPropiaPagina(perfil.redes.web, perfil)) {
     contactoItems.push(filaContacto('web', 'Sitio web', `<a class="tarjeta-preview__contacto-valor" href="${escapeHtml(perfil.redes.web)}" target="_blank" rel="noopener">${escapeHtml(perfil.redes.web.replace(/^https?:\/\//, ''))}</a>`));
   }
   if (perfil.direccion) {
@@ -90,19 +102,79 @@ function pintarIconos(perfil) {
   document.getElementById('p-contacto').innerHTML = contactoItems.join('') || '<p class="form-hint">Sin datos de contacto públicos.</p>';
 }
 
+/**
+ * Plantilla "enfoque": UNA sola acción, repetida arriba y abajo.
+ * Prioridad: Agendar cita (si está activo) → WhatsApp → Guardar contacto.
+ */
+function armarEnfoque(perfil) {
+  const citas = perfil.permitir_citas && perfil.dias_atencion?.length && perfil.hora_desde_atencion && perfil.hora_hasta_atencion;
+  let boton;
+  if (citas) {
+    boton = '<button type="button" class="btn" data-enfoque="cita">📅 Agendar una cita</button>';
+  } else if (perfil.whatsapp) {
+    boton = `<a class="btn" href="https://wa.me/${soloDigitos(perfil.whatsapp)}" target="_blank" rel="noopener">💬 Escríbeme por WhatsApp</a>`;
+  } else {
+    boton = '<button type="button" class="btn" data-enfoque="contacto">📇 Guardar contacto</button>';
+  }
+  for (const id of ['enfoque-cta-1', 'enfoque-cta-2']) {
+    const el = document.getElementById(id);
+    el.innerHTML = boton; el.hidden = false;
+    el.querySelector('[data-enfoque="cita"]')?.addEventListener('click', () => abrirModalCita(perfil));
+    el.querySelector('[data-enfoque="contacto"]')?.addEventListener('click', () => descargarVcf(perfil));
+  }
+}
+
+/** Compartir: hoja nativa si existe (Android/iOS); si no, copia el link y avisa */
+async function compartirPerfil(perfil) {
+  const estado = document.getElementById('p-compartir-estado');
+  const url = `${CONFIG.SITE_BASE_URL}/u/${perfil.slug}`;
+  const aviso = (t) => { estado.textContent = t; setTimeout(() => { estado.textContent = ''; }, 3000); };
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: perfil.nombre_completo || 'Tarjeta', text: [perfil.cargo, perfil.empresa].filter(Boolean).join(' · '), url });
+    } catch (err) { /* el usuario cerró la hoja: no es un error */ }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    aviso('Enlace copiado');
+  } catch {
+    // Sin permiso de portapapeles (p. ej. http): copia con un campo temporal
+    const t = document.createElement('textarea');
+    t.value = url; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch { /* nada */ }
+    t.remove();
+    aviso(ok ? 'Enlace copiado' : url);
+  }
+}
+
 async function render(perfil) {
   _ultimoPerfilRenderizado = perfil;
+  const plantilla = plantillaEfectiva(perfil);
+  document.body.dataset.plantilla = plantilla;   // activa assets/css/plantillas/<plantilla>.css
   aplicarTema(perfil);
   document.title = `${perfil.nombre_completo} | QR Personal System`;
   document.getElementById('p-nombre').textContent = perfil.nombre_completo || '';
   document.getElementById('p-cargo').textContent = [perfil.cargo, perfil.empresa].filter(Boolean).join(' · ');
   document.getElementById('p-bio').textContent = perfil.bio || '';
 
+  // Avatar: foto si existe; si no (o si falla la carga) un monograma con las iniciales.
   const avatar = document.getElementById('p-avatar');
-  const AVATAR_FALLBACK_SVG = '../assets/images/logo.svg';
-  avatar.src = perfil.foto_url || AVATAR_FALLBACK_SVG;
-  avatar.onerror = () => { avatar.onerror = null; avatar.src = AVATAR_FALLBACK_SVG; };
-  avatar.alt = perfil.nombre_completo || 'Foto de perfil';
+  const mono = document.getElementById('p-avatar-mono');
+  const mostrarMonograma = () => {
+    avatar.hidden = true; avatar.removeAttribute('src');
+    mono.textContent = String(perfil.nombre_completo || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
+    mono.hidden = false;
+  };
+  if (perfil.foto_url) {
+    avatar.alt = perfil.nombre_completo || 'Foto de perfil';
+    avatar.onerror = () => { avatar.onerror = null; mostrarMonograma(); };
+    avatar.src = perfil.foto_url;
+    avatar.hidden = false; mono.hidden = true;
+  } else {
+    mostrarMonograma();
+  }
 
   pintarIconos(perfil);
 
@@ -138,12 +210,14 @@ async function render(perfil) {
 
   // Portafolio: trabajos con carrusel de fotos (ver perfil-portafolio.js)
   try {
-    await renderPortafolio(perfil, abrirLightbox);
+    await renderPortafolio(perfil, abrirLightbox, { plantilla });
   } catch (err) {
     console.warn('No se pudo cargar el portafolio:', err);
   }
 
   document.getElementById('btn-guardar-contacto').addEventListener('click', () => descargarVcf(perfil));
+  if (plantilla === 'enfoque') armarEnfoque(perfil);
+  document.getElementById('btn-compartir').addEventListener('click', () => compartirPerfil(perfil));
 
   document.getElementById('estado-carga').style.display = 'none';
   document.getElementById('perfil-contenido').style.display = 'block';

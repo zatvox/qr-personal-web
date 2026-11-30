@@ -18,10 +18,27 @@ function urlSegura(u = '') {
   }
 }
 
-function itemHtml(it) {
+/** "S/ 120" o "S/. 1,250.50" dentro del subtítulo → { precio, resto } (para la plantilla catálogo) */
+function extraerPrecio(sub = '') {
+  const m = String(sub).match(/S\/\.?\s*\d[\d.,]*/i);
+  if (!m) return null;
+  const resto = String(sub).replace(m[0], '').replace(/^[\s·\-–—|:,]+|[\s·\-–—|:,]+$/g, '');
+  return { precio: m[0].replace(/\s+/g, ' ').trim(), resto };
+}
+
+/** Link de pedido por WhatsApp (solo catálogo; '' si el perfil no tiene WhatsApp) */
+function linkPedido(it, perfil) {
+  const n = String(perfil.whatsapp || '').replace(/\D/g, '');
+  if (!n) return '';
+  return `https://wa.me/${n}?text=${encodeURIComponent(`Hola, quiero pedir: ${it.titulo}`)}`;
+}
+
+function itemHtml(it, perfil = {}) {
   const fotos = it.fotos || [];
   const multi = fotos.length > 1;
   const enlace = urlSegura(it.url_link);
+  const px = extraerPrecio(it.subtitulo);
+  const pedido = linkPedido(it, perfil);
 
   const carrusel = fotos.length ? `
     <div class="pf-carrusel${multi ? ' pf-carrusel--multi' : ''}" data-pf-carrusel>
@@ -42,12 +59,15 @@ function itemHtml(it) {
     </div>` : '';
 
   return `
-    <article class="pf-item">
+    <article class="pf-item${px ? ' pf-item--con-precio' : ''}">
       ${carrusel}
       <h3 class="pf-item__titulo">${escapeHtml(it.titulo)}</h3>
+      ${px ? `<span class="pf-precio">${escapeHtml(px.precio)}</span>` : ''}
       ${it.subtitulo ? `<p class="pf-item__sub">${escapeHtml(it.subtitulo)}</p>` : ''}
+      ${px && px.resto ? `<p class="pf-item__sub-resto">${escapeHtml(px.resto)}</p>` : ''}
       ${it.descripcion ? `<p class="pf-item__desc">${escapeHtml(it.descripcion)}</p>` : ''}
       ${enlace ? `<a class="btn btn-perfil-accion pf-cta" href="${escapeHtml(enlace)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.cta_texto || 'Ver más')}</a>` : ''}
+      ${pedido ? `<a class="btn pf-pedir" href="${escapeHtml(pedido)}" target="_blank" rel="noopener noreferrer">💬 Pedir por WhatsApp</a>` : ''}
     </article>`;
 }
 
@@ -107,26 +127,28 @@ function activarCarrusel(root, abrirLightbox) {
  * trabajos públicos, deja el contenedor oculto.
  * `abrirLightbox(src, alt)` viene de perfil.js.
  */
-export async function renderPortafolio(perfil, abrirLightbox) {
+export async function renderPortafolio(perfil, abrirLightbox, { plantilla = 'tarjeta' } = {}) {
   const cont = document.getElementById('p-portafolio');
   if (!cont || perfil.mostrar_portafolio === false) return;
 
-  const items = await obtenerPortafolio(perfil.id, { soloPublicos: true });
+  let items = await obtenerPortafolio(perfil.id, { soloPublicos: true });
   if (!items.length) return;
+  // Plantilla "enfoque": un solo trabajo de prueba (el primero), sin grupos
+  if (plantilla === 'enfoque') items = items.slice(0, 1);
 
   const a = (perfil.portafolio_label_a || '').trim();
   const b = (perfil.portafolio_label_b || '').trim();
 
   let cuerpo;
-  if (a || b) {
+  if ((a || b) && plantilla !== 'enfoque') {
     const grupos = [
       [a || 'Funcionales', items.filter(i => i.estado === 'funcional')],
       [b || 'En desarrollo', items.filter(i => i.estado === 'desarrollo')],
     ].filter(([, g]) => g.length);
     cuerpo = grupos.map(([label, g]) =>
-      `<h3 class="pf-grupo-titulo">${escapeHtml(label)}</h3>${g.map(itemHtml).join('')}`).join('');
+      `<h3 class="pf-grupo-titulo">${escapeHtml(label)}</h3><div class="pf-lista">${g.map(i => itemHtml(i, perfil)).join('')}</div>`).join('');
   } else {
-    cuerpo = items.map(itemHtml).join('');
+    cuerpo = `<div class="pf-lista">${items.map(i => itemHtml(i, perfil)).join('')}</div>`;
   }
 
   cont.innerHTML = `<h2>${escapeHtml(perfil.portafolio_titulo || 'Portafolio')}</h2>${cuerpo}`;

@@ -8,17 +8,30 @@
 <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg">
 <link rel="stylesheet" href="../assets/css/styles.css">
 <link rel="stylesheet" href="../assets/css/portafolio.css">
+<!-- Plantillas de página: cada hoja solo toca body[data-plantilla="<id>"], así no se pisan -->
+<link rel="stylesheet" href="../assets/css/plantillas/tarjeta.css">
+<link rel="stylesheet" href="../assets/css/plantillas/portafolio.css">
+<link rel="stylesheet" href="../assets/css/plantillas/enfoque.css">
+<link rel="stylesheet" href="../assets/css/plantillas/catalogo.css">
+<link rel="stylesheet" href="../assets/css/plantillas/minimal.css">
 <style>
-  .perfil-wrap { max-width: 520px; margin: 0 auto; padding-bottom: var(--space-xl); }
+  /* el ancho lo decide la plantilla (assets/css/plantillas/) */
+  .perfil-wrap { margin: 0 auto; padding-bottom: var(--space-xl); }
   .perfil-avatar {
     width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
     border: 4px solid #fff; box-shadow: var(--shadow-md);
     display: block; background: var(--gray-100);
   }
+  .perfil-avatar[hidden] { display: none; }
+  .perfil-avatar--mono {
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-heading); font-weight: 700; font-size: 2.6rem; letter-spacing: 1px;
+    color: var(--gray-900); background: #fff;
+  }
   .perfil-acciones { display:flex; gap: var(--space-sm); flex-wrap: wrap; justify-content:center; margin: var(--space-md) 0; }
 </style>
 </head>
-<body>
+<body data-plantilla="tarjeta">
 
 <div id="estado-carga" class="estado-mensaje"><span class="spinner"></span><p>Cargando tarjeta...</p></div>
 <div id="estado-no-encontrado" class="estado-mensaje" style="display:none;">
@@ -30,7 +43,8 @@
 <div id="perfil-contenido" style="display:none;">
   <div class="perfil-header">
     <div class="container">
-      <img id="p-avatar" class="perfil-avatar" src="" alt="">
+      <img id="p-avatar" class="perfil-avatar" alt="" hidden>
+      <div id="p-avatar-mono" class="perfil-avatar perfil-avatar--mono" aria-hidden="true" hidden></div>
       <h1 id="p-nombre" style="color: var(--color-on-primary);"></h1>
       <p id="p-cargo" style="color: var(--color-on-primary); opacity:0.85;"></p>
       <button type="button" class="btn btn-agendar-cita" id="btn-agendar-cita" style="display:none;">📅 Agendar una cita</button>
@@ -45,7 +59,9 @@
     <div class="perfil-acciones">
       <button class="btn btn-perfil-accion" id="btn-guardar-contacto">📇 Guardar contacto</button>
       <a class="btn btn-perfil-accion" id="p-whatsapp-link" href="#" target="_blank" rel="noopener" style="display:none;">💬 WhatsApp</a>
+      <button type="button" class="btn btn-perfil-accion" id="btn-compartir">🔗 Compartir</button>
     </div>
+    <p class="form-hint" id="p-compartir-estado" role="status" aria-live="polite" style="text-align:center; min-height:1.2em; margin-top:-8px;"></p>
 
     <div class="card" id="p-contacto-card" style="margin-bottom: var(--space-md);">
       <h2>Contacto</h2>
@@ -64,6 +80,10 @@
 
     <div class="card pf-seccion" id="p-portafolio" style="display:none;"><!-- generado por perfil-portafolio.js --></div>
 
+    <!-- Plantilla "enfoque": una sola acción, arriba y abajo (la llena perfil.js; oculto en las demás) -->
+    <div class="enfoque-cta" id="enfoque-cta-1" hidden></div>
+    <div class="enfoque-cta" id="enfoque-cta-2" hidden></div>
+
     <p style="text-align:center; margin-top: var(--space-lg); font-size: 0.8rem; color: var(--gray-600);">
       Creado con <a href="../index.html">QR Personal System</a> — crea la tuya gratis
     </p>
@@ -74,7 +94,7 @@
      click fuera de la imagen (o en la X / tecla Esc) la vuelve a encoger. -->
 <div class="lightbox" id="lightbox" aria-hidden="true">
   <button type="button" class="lightbox__cerrar" id="lightbox-cerrar" aria-label="Cerrar imagen">&times;</button>
-  <img id="lightbox-img" src="" alt="">
+  <img id="lightbox-img" alt="">
 </div>
 
 <!-- Modal "Agendar una cita": calendario -> horarios -> formulario -> confirmación -->

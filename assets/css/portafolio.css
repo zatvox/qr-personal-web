@@ -138,6 +138,8 @@
 .pf-item__sub { color: var(--gray-600); font-size: .92rem; margin: 0 0 var(--space-xs); }
 .pf-item__desc { font-size: .95rem; margin: 0 0 var(--space-sm); white-space: pre-line; }
 .pf-cta { display: inline-flex; }
+/* Solo la plantilla "catálogo" los muestra (ver css/plantillas/catalogo.css) */
+.pf-precio, .pf-pedir, .pf-item__sub-resto { display: none; }
 
 /* ---------- Panel admin ---------- */
 .adm-barra { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; margin-bottom: var(--space-sm); }
