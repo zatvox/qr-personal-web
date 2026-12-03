@@ -1,6 +1,6 @@
 // ============================================================
 // EDITOR DE TARJETA IMPRIMIBLE (dashboard)
-// 10 diseños, paleta, fuentes y tamaños de texto/QR, con vista previa
+// 15 diseños, paleta, fuentes y tamaños de texto/QR, con vista previa
 // en vivo y descarga de PDF de imprenta (96×56 mm = 90×50 + 3 mm de
 // sangrado por lado, 600 dpi). La configuración se autoguarda en
 // profiles.tarjeta_config. Descargar el PDF es del plan Pro.
@@ -33,7 +33,7 @@ function html() {
       <figure><canvas id="tj-dorso" aria-label="Dorso de la tarjeta"></canvas><figcaption>Dorso</figcaption></figure>
     </div>
 
-    <p class="paleta-picker__label">Diseño (10 distribuciones)</p>
+    <p class="paleta-picker__label">Diseño (${LAYOUTS.length} distribuciones)</p>
     <div class="tj-layouts" id="tj-layouts" role="radiogroup" aria-label="Distribución de la tarjeta"></div>
 
     </div>
@@ -89,7 +89,7 @@ async function repintar() {
   const opts = { ppm: 9, fuentesListas: true };
   await dibujarCara($('#tj-frente'), 'frente', datos, cfg, opts);
   await dibujarCara($('#tj-dorso'), 'dorso', datos, cfg, opts);
-  // miniaturas de los 10 diseños (frente)
+  // miniaturas de los diseños (frente)
   for (const l of LAYOUTS) {
     if (v !== _versionPintado) return;
     const cv = raiz.querySelector(`canvas[data-layout="${l.id}"]`);
@@ -193,8 +193,8 @@ export function iniciarEditorTarjeta({ userId: uid, perfil: p }) {
   raiz.innerHTML = html();
 
   $('#tj-layouts').innerHTML = LAYOUTS.map(l => `
-    <button type="button" class="tj-layout" role="radio" data-id="${l.id}" aria-checked="false" title="${l.nombre}">
-      <canvas data-layout="${l.id}"></canvas><span>${l.nombre}</span>
+    <button type="button" class="tj-layout" role="radio" data-id="${l.id}" aria-checked="false" title="${l.nombre} · ${l.rubro}">
+      <canvas data-layout="${l.id}"></canvas><span>${l.nombre}</span><small class="tj-rubro">${l.rubro}</small>
     </button>`).join('');
   $('#tj-swatches').innerHTML = CONFIG.PALETAS_PRESET.map(p2 =>
     `<button type="button" class="paleta-swatch" data-p="${p2.primary}" data-s="${p2.secondary}" title="${escapeHtml(p2.label)}"

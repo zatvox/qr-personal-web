@@ -37,6 +37,33 @@ body[data-plantilla="minimal"] .pf-caption { padding-left: var(--space-md); }
 body[data-plantilla="minimal"] .pf-dot { background: #4A4A58; }
 body[data-plantilla="minimal"] .pf-dot[aria-current="true"] { background: #fff; }
 
+/* ---- color secundario (acento) sobre fondo oscuro ----
+   --color-acento-oscuro = tu secundario, aclarado solo si hiciera falta para leerse */
+body[data-plantilla="minimal"] { --acento: var(--color-acento-oscuro, var(--color-primary-dark)); --pf-acento: var(--acento); }
+
+/* títulos de sección: grandes, en el acento, con barrita encima */
+body[data-plantilla="minimal"] .card h2 {
+  color: var(--acento); font-size: 1.75rem; letter-spacing: -0.015em; line-height: 1.1;
+  margin-bottom: var(--space-sm);
+}
+body[data-plantilla="minimal"] .card h2::before {
+  content: ""; display: block; width: 2.4rem; height: 4px; border-radius: 2px;
+  background: var(--acento); margin-bottom: 0.7rem;
+}
+body[data-plantilla="minimal"] .card { border-top-color: color-mix(in srgb, var(--acento) 38%, #2A2A33); }
+body[data-plantilla="minimal"] .pf-grupo-titulo { color: var(--acento); font-size: 1.5rem; }
+
+/* detalles */
+body[data-plantilla="minimal"] .perfil-avatar { border-color: var(--acento); }
+body[data-plantilla="minimal"] .btn-agendar-cita { border-color: var(--acento); }
+body[data-plantilla="minimal"] .btn-agendar-cita:hover { background: color-mix(in srgb, var(--acento) 16%, transparent); }
+body[data-plantilla="minimal"] .btn-perfil-accion:hover { border-color: var(--acento); }
+body[data-plantilla="minimal"] .tarjeta-preview__contacto-icono { color: var(--acento); }
+body[data-plantilla="minimal"] .pf-dot[aria-current="true"] { background: var(--acento); }
+body[data-plantilla="minimal"] .pf-item__titulo { color: #fff; }
+body[data-plantilla="minimal"] .pf-item + .pf-item { border-top-color: color-mix(in srgb, var(--acento) 22%, #2A2A33); }
+
 @media (max-width: 760px) {
   body[data-plantilla="minimal"] .perfil-wrap { max-width: 520px; }
+  body[data-plantilla="minimal"] .card h2 { font-size: 1.55rem; }
 }

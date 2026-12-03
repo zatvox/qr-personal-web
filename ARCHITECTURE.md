@@ -61,7 +61,7 @@ Ver índice completo en `docs/ARQUITECTURA-VCARD.md` sección 5. Resumen: ADR-00
 
 - **Visitas:** el perfil público llama `registrar_visita(slug, origen)` (RPC `security definer`, accesible a anónimos). El QR impreso apunta a `/u/slug?s=qr`; sin ese parámetro la visita cuenta como "link". Solo se suman contadores por día (`visitas_diarias`); no se guarda IP. `CONFIG.ESTADISTICAS.guardarDetalle` (hoy `false`) activaría `visitas_detalle` (dispositivo, idioma, referrer; nunca IP). El dueño no se cuenta a sí mismo.
 - **Lectura:** `estadisticas_perfil(dias)` devuelve totales a todos y la serie diaria solo a plan Pro.
-- **Tarjeta:** `tarjeta-render.js` dibuja frente/dorso en canvas con medidas en mm (10 diseños). `tarjeta-editor.js` es la UI del dashboard y arma el PDF con jsPDF: 2 páginas de 96×56 mm (90×50 + 3 mm de sangrado por lado) a 600 dpi. La configuración se autoguarda en `profiles.tarjeta_config`. Descargar el PDF es solo para Pro (control de interfaz; el PDF se genera en el navegador).
+- **Tarjeta:** `tarjeta-render.js` dibuja frente/dorso en canvas con medidas en mm (15 diseños, 5 por rubro; los textos largos se parten o bajan de tamaño solos y la lista de contactos se achica u omite lo último si no hay espacio). `tarjeta-editor.js` es la UI del dashboard y arma el PDF con jsPDF: 2 páginas de 96×56 mm (90×50 + 3 mm de sangrado por lado) a 600 dpi. La configuración se autoguarda en `profiles.tarjeta_config`. Descargar el PDF es solo para Pro (control de interfaz; el PDF se genera en el navegador).
 
 
 ## Plantillas de la página pública (migración 009)
@@ -71,3 +71,10 @@ Ver índice completo en `docs/ARQUITECTURA-VCARD.md` sección 5. Resumen: ADR-00
 - **Datos:** `profiles.tema_plantilla` + trigger `limitar_plantilla_pro` (la BD rechaza una plantilla Pro en plan Gratis; no bloquea otros guardados si el plan vence).
 - **Selector:** `plantillas-selector.js` (dashboard › Diseño), autoguardado; las Pro muestran candado con la misma lógica que el PDF de la tarjeta.
 - **Detalles:** catálogo toma el precio del subtítulo con formato `S/ 120` y arma "Pedir por WhatsApp"; enfoque muestra 1 trabajo y una sola acción (Agendar cita → WhatsApp → Guardar contacto), arriba y abajo.
+
+
+## Secciones del portafolio (migración 010)
+- `portfolio_secciones` (nombre, orden) + `portfolio_items.seccion_id` (`on delete set null`: al borrar una sección sus trabajos quedan "sin sección"). Tope por plan en la BD: Gratis 2, Pro 6 (`CONFIG.PLANES.*.maxSecciones` lo refleja en la interfaz).
+- `estado` se conserva: solo importa `privado` vs público. El editor tiene un administrador de secciones (agregar, renombrar, ordenar, borrar) y cada trabajo elige su sección en "Dónde aparece".
+- Público: `perfil-portafolio.js` agrupa por sección; si aún no hay secciones (010 sin correr) cae a los 2 grupos antiguos con `portafolio_label_a/b`.
+- Plantilla minimal: usa el secundario del perfil como acento (`--color-acento-oscuro`, aclarado solo si no se lee sobre fondo oscuro).

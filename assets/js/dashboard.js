@@ -207,8 +207,6 @@ function llenarFormulario(perfil) {
   document.getElementById('activo').checked = !!perfil.activo;
   document.getElementById('permitir_citas').checked = !!perfil.permitir_citas;
   document.getElementById('portafolio_titulo').value = perfil.portafolio_titulo || 'Portafolio';
-  document.getElementById('portafolio_label_a').value = perfil.portafolio_label_a || '';
-  document.getElementById('portafolio_label_b').value = perfil.portafolio_label_b || '';
   document.getElementById('mostrar_portafolio').checked = perfil.mostrar_portafolio !== false;
   document.getElementById('slug').value = perfil.slug || '';
 
@@ -304,8 +302,6 @@ function recolectarCambios() {
   cambios.mostrar_email = document.getElementById('mostrar_email').checked;
   cambios.permitir_citas = document.getElementById('permitir_citas').checked;
   cambios.portafolio_titulo = document.getElementById('portafolio_titulo').value.trim() || 'Portafolio';
-  cambios.portafolio_label_a = document.getElementById('portafolio_label_a').value.trim();
-  cambios.portafolio_label_b = document.getElementById('portafolio_label_b').value.trim();
   cambios.mostrar_portafolio = document.getElementById('mostrar_portafolio').checked;
   cambios.dias_atencion = diasAtencionSeleccionados;
   cambios.hora_desde_atencion = inputHoraDesde.value || null;

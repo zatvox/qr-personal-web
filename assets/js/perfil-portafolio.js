@@ -5,7 +5,7 @@
 // Los trabajos 'privado' no llegan: la BD (RLS) los oculta al
 // visitante y además se piden con soloPublicos: true.
 // ============================================================
-import { obtenerPortafolio } from './portafolio-data.js';
+import { obtenerPortafolio, obtenerSecciones } from './portafolio-data.js';
 import { escapeHtml } from './utils.js';
 
 /** Solo http(s): evita enlaces `javascript:` guardados por un usuario malicioso */
@@ -131,24 +131,37 @@ export async function renderPortafolio(perfil, abrirLightbox, { plantilla = 'tar
   const cont = document.getElementById('p-portafolio');
   if (!cont || perfil.mostrar_portafolio === false) return;
 
-  let items = await obtenerPortafolio(perfil.id, { soloPublicos: true });
+  let [items, secciones] = await Promise.all([
+    obtenerPortafolio(perfil.id, { soloPublicos: true }),
+    obtenerSecciones(perfil.id).catch(() => null),   // null/[] = sin secciones (o falta la migración 010)
+  ]);
   if (!items.length) return;
   // Plantilla "enfoque": un solo trabajo de prueba (el primero), sin grupos
   if (plantilla === 'enfoque') items = items.slice(0, 1);
 
-  const a = (perfil.portafolio_label_a || '').trim();
-  const b = (perfil.portafolio_label_b || '').trim();
-
+  const lista = (g) => `<div class="pf-lista">${g.map(i => itemHtml(i, perfil)).join('')}</div>`;
   let cuerpo;
-  if ((a || b) && plantilla !== 'enfoque') {
-    const grupos = [
-      [a || 'Funcionales', items.filter(i => i.estado === 'funcional')],
-      [b || 'En desarrollo', items.filter(i => i.estado === 'desarrollo')],
-    ].filter(([, g]) => g.length);
-    cuerpo = grupos.map(([label, g]) =>
-      `<h3 class="pf-grupo-titulo">${escapeHtml(label)}</h3><div class="pf-lista">${g.map(i => itemHtml(i, perfil)).join('')}</div>`).join('');
+  if (secciones?.length && plantilla !== 'enfoque') {
+    // Secciones propias (010): primero los trabajos sin sección, luego cada sección en su orden
+    const ids = new Set(secciones.map(x => x.id));
+    const sueltos = items.filter(i => !i.seccion_id || !ids.has(i.seccion_id));
+    cuerpo = (sueltos.length ? lista(sueltos) : '') + secciones
+      .map(sec => [sec.nombre, items.filter(i => i.seccion_id === sec.id)])
+      .filter(([, g]) => g.length)
+      .map(([nombre, g]) => `<h3 class="pf-grupo-titulo">${escapeHtml(nombre)}</h3>${lista(g)}`).join('');
   } else {
-    cuerpo = `<div class="pf-lista">${items.map(i => itemHtml(i, perfil)).join('')}</div>`;
+    // Compatibilidad: 2 grupos antiguos por `estado` (si aún no se corrió la migración 010)
+    const a = (perfil.portafolio_label_a || '').trim();
+    const b = (perfil.portafolio_label_b || '').trim();
+    if ((a || b) && plantilla !== 'enfoque') {
+      const grupos = [
+        [a || 'Funcionales', items.filter(i => i.estado === 'funcional')],
+        [b || 'En desarrollo', items.filter(i => i.estado === 'desarrollo')],
+      ].filter(([, g]) => g.length);
+      cuerpo = grupos.map(([label, g]) => `<h3 class="pf-grupo-titulo">${escapeHtml(label)}</h3>${lista(g)}`).join('');
+    } else {
+      cuerpo = lista(items);
+    }
   }
 
   cont.innerHTML = `<h2>${escapeHtml(perfil.portafolio_titulo || 'Portafolio')}</h2>${cuerpo}`;

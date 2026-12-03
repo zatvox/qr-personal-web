@@ -8,7 +8,7 @@ import { registrarVisita } from './estadisticas.js';
 import { plantillaEfectiva } from './plantillas.js';
 import { descargarVcf } from './vcard.js';
 import {
-  escapeHtml, soloDigitos, esHexValido, colorTextoLegible, mezclarConBlanco,
+  escapeHtml, soloDigitos, esHexValido, colorTextoLegible, mezclarConBlanco, ratioContraste,
   iconoRedSocial, iconoContacto, cargarGoogleFont,
   formatearHorarioAtencion, generarSlotsHorario, formatearHora12h, enviarNotificacionCita,
 } from './utils.js';
@@ -47,6 +47,10 @@ function aplicarTema(perfil) {
   root.setProperty('--color-primary-dark', secundario);
   root.setProperty('--color-primary-light', mezclarConBlanco(primario, 0.85));
   root.setProperty('--color-on-primary', colorTextoLegible(primario));
+  // Color secundario legible sobre fondo oscuro (plantilla minimal): si es muy oscuro, se aclara
+  let acento = secundario;
+  for (let t = 0.1; ratioContraste(acento, '#0E0E12') < 4.5 && t <= 0.9; t += 0.1) acento = mezclarConBlanco(secundario, t);
+  root.setProperty('--color-acento-oscuro', acento);
 
   const fuenteTitulo = CONFIG.FUENTES_DISPONIBLES.includes(perfil.tema_fuente_titulo) ? perfil.tema_fuente_titulo : CONFIG.FUENTE_TITULO_DEFECTO;
   const fuenteTexto = CONFIG.FUENTES_DISPONIBLES.includes(perfil.tema_fuente_texto) ? perfil.tema_fuente_texto : CONFIG.FUENTE_TEXTO_DEFECTO;

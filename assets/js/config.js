@@ -45,8 +45,8 @@ export const CONFIG = {
   // (007_portafolio_admin.sql). Esto solo sirve para pintar contadores
   // y mensajes; si se cambia aquí, cambiar también el SQL.
   PLANES: {
-    gratis: { etiqueta: 'Gratis', maxItems: 3,  maxFotosPorItem: 2, privados: false },
-    pro:    { etiqueta: 'Pro',    maxItems: 30, maxFotosPorItem: 8, privados: true  },
+    gratis: { etiqueta: 'Gratis', maxItems: 3,  maxFotosPorItem: 2, maxSecciones: 2, privados: false },
+    pro:    { etiqueta: 'Pro',    maxItems: 30, maxFotosPorItem: 8, maxSecciones: 6, privados: true  },
   },
 
   // Precios sugeridos en S/ (el panel admin los autocompleta al registrar un pago).

@@ -265,6 +265,7 @@
               <p class="form-hint" id="portafolio-plan" style="margin-bottom: var(--space-sm);"></p>
               <p class="form-hint" style="margin-bottom: var(--space-sm);">Muestra tus trabajos, proyectos, productos o platos: cada uno con varias fotos, una descripción y un botón con enlace. Se ve en tu tarjeta pública, debajo del horario. Los cambios de esta lista se guardan solos.</p>
 
+              <div id="portafolio-secciones" class="pf-secciones"></div>
               <div id="portafolio-lista" class="pf-editor-lista"></div>
               <div id="portafolio-error" class="form-error" role="alert" style="display:none;"></div>
               <button type="button" class="btn btn-secondary" id="btn-nuevo-item" style="margin-top: var(--space-sm);">+ Agregar trabajo</button>
@@ -275,17 +276,6 @@
                   <label class="form-label" for="portafolio_titulo">Título de la sección</label>
                   <input class="form-input" type="text" id="portafolio_titulo" maxlength="40" placeholder="Portafolio, Mis trabajos, Nuestra carta...">
                 </div>
-                <div class="pf-fila-2">
-                  <div class="form-group">
-                    <label class="form-label" for="portafolio_label_a">Nombre del grupo 1</label>
-                    <input class="form-input" type="text" id="portafolio_label_a" maxlength="30" placeholder="Ej. Funcionales">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="portafolio_label_b">Nombre del grupo 2</label>
-                    <input class="form-input" type="text" id="portafolio_label_b" maxlength="30" placeholder="Ej. En desarrollo">
-                  </div>
-                </div>
-                <p class="form-hint">Si dejas ambos nombres vacíos, tus trabajos se muestran en una sola lista. Si escribes alguno, se separan en dos bloques.</p>
                 <div class="form-group form-check">
                   <input type="checkbox" id="mostrar_portafolio">
                   <label class="form-label" for="mostrar_portafolio" style="margin:0;">Mostrar el portafolio en mi tarjeta pública</label>

@@ -15,6 +15,7 @@
   padding: 4px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; align-items: center;
   font: inherit; font-size: .68rem; color: var(--gray-600);
 }
+.tj-rubro { font-size: .6rem; font-weight: 400; color: var(--gray-600); line-height: 1.1; text-align: center; }
 .tj-layout canvas { width: 100%; height: auto; aspect-ratio: 9 / 5; border-radius: 3px; display: block; }
 .tj-layout[aria-checked="true"] { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light); color: var(--gray-900); font-weight: 600; }
 .tj-layout:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }

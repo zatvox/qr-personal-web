@@ -9,6 +9,7 @@ import { escapeHtml, comprimirImagen, debounce } from './utils.js';
 import {
   obtenerPortafolio, crearItemPortafolio, actualizarItemPortafolio, eliminarItemPortafolio,
   agregarFotoItem, actualizarFotoItem, eliminarFotoItem, reordenarItems, reordenarFotos,
+  obtenerSecciones, crearSeccion, renombrarSeccion, eliminarSeccion, reordenarSecciones,
 } from './portafolio-data.js';
 import { limitesDe, resumenPlan, linkQuieroPro } from './planes.js';
 
@@ -16,18 +17,18 @@ const $ = (id) => document.getElementById(id);
 
 let ctx = null;          // { userId, perfil }
 let items = [];          // ítems con sus fotos
+let secciones = [];      // secciones propias (010); null = falta la migración
+let borrandoSeccionId = null; // confirmación en 2 clics
 let abiertoId = null;    // ítem desplegado (se conserva entre renders)
 let arrastrandoId = null;
 const debouncers = new Map();
 
 const urlValida = (v) => v === '' || /^https?:\/\//i.test(v);
 
-function etiquetaEstado(estado) {
-  const a = ($('portafolio_label_a')?.value || '').trim() || 'Funcional';
-  const b = ($('portafolio_label_b')?.value || '').trim() || 'En desarrollo';
-  if (estado === 'funcional') return a;
-  if (estado === 'desarrollo') return b;
-  return 'Privado (solo tú)';
+/** Texto del chip del trabajo: su sección, "Sin sección" o "Privado" */
+function etiquetaItem(it) {
+  if (it.estado === 'privado') return 'Privado';
+  return (secciones || []).find(x => x.id === it.seccion_id)?.nombre || 'Sin sección';
 }
 
 function mostrarError(msg) {
@@ -75,7 +76,7 @@ function itemHtml(it, idx, lim) {
           ? `<img class="pf-thumb" src="${escapeHtml(portada)}" alt="" loading="lazy">`
           : '<span class="pf-thumb pf-thumb--vacio" aria-hidden="true">🖼️</span>'}
         <span class="pf-editor-item__titulo" data-titulo-vivo>${escapeHtml(it.titulo)}</span>
-        <span class="pf-chip pf-chip--${it.estado}" data-chip>${escapeHtml(etiquetaEstado(it.estado))}</span>
+        <span class="pf-chip pf-chip--${it.estado}" data-chip>${escapeHtml(etiquetaItem(it))}</span>
         <span class="pf-editor-item__acciones">
           <button type="button" class="pf-icon-btn" data-accion="subir" aria-label="Subir posición" ${idx === 0 ? 'disabled' : ''}>↑</button>
           <button type="button" class="pf-icon-btn" data-accion="bajar" aria-label="Bajar posición" ${idx === items.length - 1 ? 'disabled' : ''}>↓</button>
@@ -109,8 +110,8 @@ function itemHtml(it, idx, lim) {
         <div class="form-group">
           <label class="form-label" for="pf-estado-${it.id}">Dónde aparece</label>
           <select class="form-select" id="pf-estado-${it.id}" data-campo-estado>
-            <option value="funcional" ${it.estado === 'funcional' ? 'selected' : ''}>${escapeHtml(etiquetaEstado('funcional'))}</option>
-            <option value="desarrollo" ${it.estado === 'desarrollo' ? 'selected' : ''}>${escapeHtml(etiquetaEstado('desarrollo'))}</option>
+            <option value="s:" ${it.estado !== 'privado' && !it.seccion_id ? 'selected' : ''}>Sin sección</option>
+            ${(secciones || []).map(x => `<option value="s:${x.id}" ${it.estado !== 'privado' && it.seccion_id === x.id ? 'selected' : ''}>${escapeHtml(x.nombre)}</option>`).join('')}
             ${opcionPrivado}
           </select>
         </div>
@@ -132,10 +133,11 @@ function itemHtml(it, idx, lim) {
   </div>`;
 }
 
-function render() {
+function render({ conSecciones = true } = {}) {
   const lista = $('portafolio-lista');
   if (!lista || !ctx) return;
   const lim = limitesDe(ctx.perfil);
+  if (conSecciones) renderSecciones(lim);
 
   $('portafolio-contador').textContent = `${items.length} de ${lim.maxItems} trabajos usados`;
 
@@ -153,6 +155,98 @@ function render() {
   const lleno = items.length >= lim.maxItems;
   btn.disabled = lleno;
   btn.title = lleno ? 'Llegaste al tope de tu plan' : '';
+}
+
+// ------------------------------------------------------------
+// Secciones (010): lista editable — agregar, renombrar, ordenar, borrar
+// ------------------------------------------------------------
+function renderSecciones(lim) {
+  const cont = $('portafolio-secciones');
+  if (!cont) return;
+  if (secciones === null) {
+    cont.innerHTML = '<p class="form-hint">Para crear secciones corre la migración <code>010_secciones_portafolio.sql</code> en Supabase.</p>';
+    return;
+  }
+  const max = lim.maxSecciones;
+  const lleno = secciones.length >= max;
+  const pro = linkQuieroPro(ctx.perfil);
+  cont.innerHTML = `
+    <p class="paleta-picker__label">Secciones del portafolio (${secciones.length} de ${max})</p>
+    ${secciones.length ? `<ul class="pf-secc-lista">${secciones.map((x, i) => `
+      <li class="pf-secc" data-secc-id="${x.id}">
+        <input class="form-input" type="text" maxlength="40" data-secc-nombre value="${escapeHtml(x.nombre)}" aria-label="Nombre de la sección ${i + 1}">
+        <span class="pf-editor-item__acciones">
+          <button type="button" class="pf-icon-btn" data-accion="secc-subir" aria-label="Subir sección" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="pf-icon-btn" data-accion="secc-bajar" aria-label="Bajar sección" ${i === secciones.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="pf-icon-btn pf-icon-btn--borrar${borrandoSeccionId === x.id ? ' pf-icon-btn--confirmar' : ''}" data-accion="secc-borrar" aria-label="Borrar sección" title="Borrar sección (sus trabajos no se borran)">${borrandoSeccionId === x.id ? '¿Seguro?' : '🗑'}</button>
+        </span>
+      </li>`).join('')}</ul>` : '<p class="form-hint">Aún no tienes secciones: tus trabajos salen en una sola lista. Crea una para agruparlos (ej. "Funcionales", "En desarrollo", "Casas", "Platos").</p>'}
+    <div class="pf-secc-nueva">
+      <input class="form-input" type="text" id="pf-secc-nueva" maxlength="40" placeholder="Nombre de la nueva sección" ${lleno ? 'disabled' : ''} aria-label="Nombre de la nueva sección">
+      <button type="button" class="btn btn-secondary" id="btn-nueva-seccion" ${lleno ? 'disabled' : ''}>+ Agregar sección</button>
+    </div>
+    ${lleno ? `<p class="form-hint">Llegaste al máximo de ${max} secciones de tu plan${!lim.privados && pro ? ` · con Pro tienes hasta ${CONFIG.PLANES.pro.maxSecciones}: <a href="${escapeHtml(pro)}" target="_blank" rel="noopener">Quiero Pro</a>` : ''}.</p>` : ''}
+    <p class="form-hint">Cada trabajo elige su sección en "Dónde aparece". Si borras una sección, sus trabajos pasan a "Sin sección" (no se pierden).</p>`;
+}
+
+async function agregarSeccion() {
+  mostrarError('');
+  const lim = limitesDe(ctx.perfil);
+  if (secciones.length >= lim.maxSecciones) { mostrarError(`Tu plan permite hasta ${lim.maxSecciones} secciones.`); return; }
+  const input = $('pf-secc-nueva');
+  const nombre = (input?.value || '').trim() || `Sección ${secciones.length + 1}`;
+  try {
+    const nueva = await crearSeccion(ctx.perfil.id, nombre, secciones.length);
+    secciones.push(nueva);
+    render();
+    $('pf-secc-nueva')?.focus();
+  } catch (err) {
+    console.error(err);
+    mostrarError(err.message || 'No se pudo crear la sección.');
+  }
+}
+
+async function moverSeccion(id, delta) {
+  const i = secciones.findIndex(x => x.id === id), j = i + delta;
+  if (i < 0 || j < 0 || j >= secciones.length) return;
+  [secciones[i], secciones[j]] = [secciones[j], secciones[i]];
+  render();
+  try { await reordenarSecciones(secciones.map(x => x.id)); }
+  catch (err) { console.error(err); mostrarError('No se pudo guardar el orden de las secciones.'); }
+}
+
+async function borrarSeccion(id) {
+  if (borrandoSeccionId !== id) {            // primer clic: pide confirmación
+    borrandoSeccionId = id;
+    render();
+    setTimeout(() => { if (borrandoSeccionId === id) { borrandoSeccionId = null; render(); } }, 3500);
+    return;
+  }
+  borrandoSeccionId = null;
+  try {
+    await eliminarSeccion(id);
+    secciones = secciones.filter(x => x.id !== id);
+    items.forEach(it => { if (it.seccion_id === id) it.seccion_id = null; });
+    render();
+    await reordenarSecciones(secciones.map(x => x.id)).catch(() => {});
+  } catch (err) {
+    console.error(err);
+    mostrarError('No se pudo borrar la sección.');
+    render();
+  }
+}
+
+async function guardarNombreSeccion(id, nombre) {
+  const sec = secciones.find(x => x.id === id);
+  if (!sec || !nombre || nombre === sec.nombre) return;
+  try {
+    await renombrarSeccion(id, nombre);
+    sec.nombre = nombre;
+    render({ conSecciones: false });          // refresca chips y selects sin quitar el foco del campo
+  } catch (err) {
+    console.error(err);
+    mostrarError('No se pudo renombrar la sección.');
+  }
 }
 
 // ------------------------------------------------------------
@@ -325,10 +419,28 @@ function bindEventos() {
 
   $('btn-nuevo-item').addEventListener('click', nuevoItem);
 
-  // Las etiquetas de los grupos se editan en el formulario de arriba
-  let t = null;
-  ['portafolio_label_a', 'portafolio_label_b'].forEach(id => {
-    $(id)?.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 250); });
+  // Secciones: eventos delegados sobre su contenedor
+  const cs = $('portafolio-secciones');
+  cs?.addEventListener('click', (e) => {
+    if (e.target.closest('#btn-nueva-seccion')) { agregarSeccion(); return; }
+    const btn = e.target.closest('[data-accion]');
+    const id = e.target.closest('[data-secc-id]')?.dataset.seccId;
+    if (!btn || !id) return;
+    if (btn.dataset.accion === 'secc-subir') moverSeccion(id, -1);
+    else if (btn.dataset.accion === 'secc-bajar') moverSeccion(id, +1);
+    else if (btn.dataset.accion === 'secc-borrar') borrarSeccion(id);
+  });
+  cs?.addEventListener('input', (e) => {
+    if (!e.target.matches('[data-secc-nombre]')) return;
+    const id = e.target.closest('[data-secc-id]').dataset.seccId;
+    const clave = `secc:${id}`;
+    if (!debouncers.has(clave)) debouncers.set(clave, debounce((...a) => guardarNombreSeccion(...a), 700));
+    debouncers.get(clave)(id, e.target.value.trim());
+  });
+  cs?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();                       // vive dentro del <form> del dashboard
+    if (e.target.id === 'pf-secc-nueva') agregarSeccion();
   });
 
   // La lista vive dentro del <form> del dashboard: Enter en un campo no debe enviarlo
@@ -393,10 +505,12 @@ function bindEventos() {
     if (!itemId) return;
     if (e.target.matches('[data-campo-estado]')) {
       const item = itemPorId(itemId);
-      const previo = item.estado;
+      const previo = item.estado === 'privado' ? 'privado' : `s:${item.seccion_id || ''}`;
+      const v = e.target.value;                // 'privado' | 's:' | 's:<id de sección>'
+      const cambios = v === 'privado' ? { estado: 'privado' } : { estado: 'funcional', seccion_id: v.slice(2) || null };
       try {
         setIndicador(itemId, 'Guardando...');
-        const act = await actualizarItemPortafolio(itemId, { estado: e.target.value });
+        const act = await actualizarItemPortafolio(itemId, cambios);
         Object.assign(item, act);
         render();
         document.querySelector(`[data-item-id="${itemId}"] [data-guardado]`).textContent = 'Guardado ✓';
@@ -463,6 +577,7 @@ export async function iniciarEditorPortafolio({ userId, perfil }) {
   bindEventos();
   try {
     items = await obtenerPortafolio(perfil.id);
+    secciones = await obtenerSecciones(perfil.id);
   } catch (err) {
     console.error(err);
     items = [];

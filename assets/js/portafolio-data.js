@@ -137,3 +137,57 @@ export async function reordenarFotos(ids) {
   const { error } = await supabase.rpc('reordenar_portafolio_fotos', { p_ids: ids });
   if (error) throw error;
 }
+
+// ------------------------------------------------------------
+// Secciones (010_secciones_portafolio.sql)
+// ------------------------------------------------------------
+/** Tabla ausente (migración 010 sin correr) */
+const tablaAusente = (e) => e && (e.code === '42P01' || e.code === 'PGRST205' || /portfolio_secciones/i.test(e.message || ''));
+
+/** Secciones del perfil ordenadas. Devuelve null si falta la migración 010. */
+export async function obtenerSecciones(profileId) {
+  const supabase = await getSupabaseClient();
+  const { data, error } = await supabase
+    .from('portfolio_secciones')
+    .select('*')
+    .eq('profile_id', profileId)
+    .order('orden', { ascending: true });
+  if (error) {
+    if (tablaAusente(error)) return null;
+    throw error;
+  }
+  return data || [];
+}
+
+export async function crearSeccion(profileId, nombre, orden = 0) {
+  const supabase = await getSupabaseClient();
+  const { data, error } = await supabase
+    .from('portfolio_secciones')
+    .insert({ profile_id: profileId, nombre, orden })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function renombrarSeccion(id, nombre) {
+  const supabase = await getSupabaseClient();
+  const { error } = await supabase.from('portfolio_secciones').update({ nombre }).eq('id', id);
+  if (error) throw error;
+}
+
+/** Borra la sección; sus trabajos quedan "sin sección" (on delete set null). */
+export async function eliminarSeccion(id) {
+  const supabase = await getSupabaseClient();
+  const { error } = await supabase.from('portfolio_secciones').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/** Guarda el orden de las secciones según el arreglo de ids (son pocas: máx. 6) */
+export async function reordenarSecciones(ids) {
+  const supabase = await getSupabaseClient();
+  const res = await Promise.all(ids.map((id, i) =>
+    supabase.from('portfolio_secciones').update({ orden: i }).eq('id', id)));
+  const fallo = res.find(r => r.error);
+  if (fallo) throw fallo.error;
+}
